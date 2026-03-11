@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comunidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #050508;
+    --neon: #00a8ff;
+    --white: #ffffff;
+    --dim: #4a5568;
+    --surface: #0c1419;
+    --line: #0d1525;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 72px 28px 80px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin-bottom: 32px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(44px, 10vw, 72px);
+    line-height: 1.05;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--neon);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.7;
+    margin-bottom: 52px;
+    font-weight: 300;
+  }
+
+  /* STEPS */
+  .steps { position: relative; }
+
+  .step {
+    display: none;
+    flex-direction: column;
+  }
+  .step.active { display: flex; }
+
+  .step-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 12px;
+  }
+
+  .step-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--white);
+    margin-bottom: 24px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  input, textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    padding: 16px 4px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    border-radius: 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+  }
+
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
+  input:focus, textarea:focus { border-bottom-color: var(--neon); }
+
+  textarea {
+    resize: none;
+    height: 100px;
+    line-height: 1.6;
+  }
+
+  .next-btn {
+    margin-top: 32px;
+    width: 100%;
+    background: var(--neon);
+    color: #050508;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 20px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    box-shadow: 0 0 20px rgba(0,168,255,0.4), 0 0 60px rgba(0,168,255,0.1);
+  }
+
+  .next-btn:hover { opacity: 0.88; }
+  .next-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+  .error-msg {
+    font-size: 12px;
+    color: #e05a4a;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* PROGRESS */
+  .progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 48px;
+  }
+
+  .progress-dot {
+    width: 24px;
+    height: 2px;
+    background: var(--line);
+    transition: background 0.3s;
+  }
+
+  .progress-dot.active { background: var(--neon); }
+  .progress-dot.done { background: rgba(0,168,255,0.35); }
+
+  /* THANK YOU */
+  .thankyou {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 20px;
+  }
+
+  .thankyou-icon {
+    font-size: 28px;
+    margin-bottom: 28px;
+    color: var(--neon);
+  }
+
+  .thankyou h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 7vw, 42px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+
+  .thankyou p {
+    font-size: 16px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.8;
+    font-weight: 300;
+    max-width: 380px;
+  }
+
+  .fine-print {
+    font-size: 11px;
+    margin-top: 16px;
+    color: var(--dim);
+  }
+
+  @media (max-width: 480px) {
+    .page { padding: 56px 24px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <span class="tag">Comunidade</span>
+
+  <h1>Faça parte<br><em>do início.</em></h1>
+
+  <p class="subtitle">Antes do lançamento oficial, queremos saber quem você é e o que você precisa.</p>
+
+  <div class="progress">
+    <div class="progress-dot active" id="dot-0"></div>
+    <div class="progress-dot" id="dot-1"></div>
+    <div class="progress-dot" id="dot-2"></div>
+  </div>
+
+  <div class="steps">
+
+    <!-- Step 1: Nome -->
+    <div class="step active" id="step-0">
+      <span class="step-label">01 / 03</span>
+      <p class="step-question">Qual é o seu nome?</p>
+      <input type="text" id="name" placeholder="Seu nome" autocomplete="name" />
+      <p class="error-msg" id="error-0">Digite seu nome para continuar.</p>
+      <button class="next-btn" onclick="nextStep(0)">Continuar</button>
+    </div>
+
+    <!-- Step 2: Email -->
+    <div class="step" id="step-1">
+      <span class="step-label">02 / 03</span>
+      <p class="step-question">Qual é o seu melhor email?</p>
+      <input type="email" id="email" placeholder="seu@email.com" autocomplete="email" />
+      <p class="error-msg" id="error-1">Digite um email válido para continuar.</p>
+      <button class="next-btn" onclick="nextStep(1)">Continuar</button>
+    </div>
+
+    <!-- Step 3: Pergunta -->
+    <div class="step" id="step-2">
+      <span class="step-label">03 / 03</span>
+      <p class="step-question">O que você gostaria de aprender na comunidade?</p>
+      <textarea id="learn" placeholder="Conte um pouco..."></textarea>
+      <p class="error-msg" id="error-2">Escreva algo para continuar.</p>
+      <button class="next-btn" id="submit-btn" onclick="submitForm()">Entrar na lista</button>
+      <p class="fine-print">Sem spam. Só o que importa.</p>
+    </div>
+
+  </div>
+
+  <!-- Thank you -->
+  <div class="thankyou" id="thankyou">
+    <div class="thankyou-icon">✦</div>
+    <h2>Obrigado por fazer parte desse começo!</h2>
+    <p>Muito em breve a comunidade será lançada oficialmente.</p>
+  </div>
+
+</div>
+
+<script>
+  emailjs.init("GqdmTmeV48C3I3Q95");
+
+  let current = 0;
+
+  function updateProgress(step) {
+    for (let i = 0; i < 3; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.className = 'progress-dot';
+      if (i < step) dot.classList.add('done');
+      if (i === step) dot.classList.add('active');
+    }
+  }
+
+  function nextStep(from) {
+    if (from === 0) {
+      const val = document.getElementById('name').value.trim();
+      if (!val) { document.getElementById('error-0').style.display = 'block'; return; }
+      document.getElementById('error-0').style.display = 'none';
+    }
+    if (from === 1) {
+      const val = document.getElementById('email').value.trim();
+      if (!val || !val.includes('@')) { document.getElementById('error-1').style.display = 'block'; return; }
+      document.getElementById('error-1').style.display = 'none';
+    }
+
+    document.getElementById('step-' + from).classList.remove('active');
+    current = from + 1;
+    document.getElementById('step-' + current).classList.add('active');
+    updateProgress(current);
+
+    // focus next input
+    setTimeout(() => {
+      const inputs = document.getElementById('step-' + current).querySelectorAll('input, textarea');
+      if (inputs[0]) inputs[0].focus();
+    }, 50);
+  }
+
+  function submitForm() {
+    const learn = document.getElementById('learn').value.trim();
+    if (!learn) { document.getElementById('error-2').style.display = 'block'; return; }
+    document.getElementById('error-2').style.display = 'none';
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    const name  = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+
+    emailjs.send("service_utxk0ru", "template_zjnje55", {
+      from_name: name,
+      from_email: email,
+      name: name,
+      email: email,
+      title: "Comunidade — Lista de espera",
+      message: "Nome: " + name + "\nEmail: " + email + "\nO que quer aprender: " + learn
+    }).then(() => {
+      document.querySelector('.steps').style.display = 'none';
+      document.querySelector('.progress').style.display = 'none';
+      document.getElementById('thankyou').style.display = 'flex';
+    }).catch(() => {
+      btn.disabled = false;
+      btn.textContent = 'Entrar na lista';
+      document.getElementById('error-2').textContent = 'Algo deu errado. Tente novamente.';
+      document.getElementById('error-2').style.display = 'block';
+    });
+  }
+
+  // Enter key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (current === 0) nextStep(0);
+      else if (current === 1) nextStep(1);
+      else if (current === 2) submitForm();
+    }
+  });
+</script>
+
+</body>
+</html>
